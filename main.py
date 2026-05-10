@@ -6,103 +6,110 @@ from docx import Document
 from schemas import ContractAnalysisResult
 
 # ==========================================
-# 0. API KEY CONFIGURATION
-# ==========================================
-# שים פה את המפתח שלך. הוא לא יופיע בשום מקום בממשק.
-# ==========================================
 # 0. API KEY CONFIGURATION (SECURED)
 # ==========================================
 # המערכת תמשוך את המפתח בצורה מאובטחת מהכספת של השרת
 MY_API_KEY = st.secrets["OPENAI_API_KEY"]
+
 # ==========================================
-# 1. Page Config & CORPORATE LAW FIRM CSS
+# 1. Page Config & NEXT-GEN CYBERPUNK CSS
 # ==========================================
-st.set_page_config(page_title="LexiGuard | Legal Analytics", page_icon="⚖️", layout="wide")
+st.set_page_config(page_title="LexiGuard AI | NEXT GEN", page_icon="⚡", layout="wide")
 
 st.markdown("""
     <style>
-    /* רקע בהיר ונקי למראה של מסמך רשמי */
+    /* רקע אפל טכנולוגי עם גרדיאנט רדיאלי */
     .stApp { 
-        background-color: #f8f9fa; 
-        color: #1a1a1a; 
-        font-family: 'Helvetica Neue', Arial, sans-serif;
+        background-color: #0b0f19;
+        background-image: radial-gradient(circle at 50% 0%, #1a2a42 0%, #0b0f19 70%);
+        color: #e2e8f0;
     }
     
-    /* כותרות בפונט סריפי יוקרתי (מראה של פירמות עריכת דין/ראיית חשבון) */
+    /* כותרות בסגנון ניאון סייבר */
     h1, h2, h3 { 
-        color: #0f2537 !important; 
-        font-family: 'Georgia', serif; 
-        font-weight: 500;
-        letter-spacing: -0.5px;
+        color: #00f2fe !important; 
+        text-shadow: 0 0 10px rgba(0, 242, 254, 0.4); 
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
     }
     
-    /* קופסאות נתונים (Metrics) - עיצוב שמרני וסמכותי */
+    /* קופסאות נתונים (Metrics) - אפקט זכוכית (Glassmorphism) מרחפת */
     div[data-testid="metric-container"] {
-        background-color: #ffffff;
-        border-top: 4px solid #0f2537;
-        border-left: 1px solid #e0e0e0;
-        border-right: 1px solid #e0e0e0;
-        border-bottom: 1px solid #e0e0e0;
-        padding: 20px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        background: rgba(16, 24, 39, 0.7);
+        border: 1px solid rgba(0, 242, 254, 0.2);
+        padding: 5% 5% 5% 10%;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition: all 0.3s ease-in-out;
+    }
+    div[data-testid="metric-container"]:hover {
+        transform: translateY(-7px) scale(1.02);
+        border: 1px solid rgba(0, 242, 254, 0.9);
+        box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
     }
     div[data-testid="metric-container"] label {
-        color: #666666 !important;
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 0.8rem;
-        letter-spacing: 1px;
+        color: #94a3b8 !important;
+        font-size: 1.1rem;
     }
     
-    /* כפתור ראשי - אלגנטי, מינימליסטי וברור */
+    /* כפתור ראשי - מפלצתי וזוהר */
     .stButton>button {
-        background-color: #0f2537;
-        color: #ffffff !important;
-        border-radius: 2px;
-        border: 1px solid #0f2537;
-        padding: 10px 24px;
-        font-weight: 600;
-        transition: all 0.2s ease;
-        width: 100%;
+        background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+        color: #000000 !important;
+        border-radius: 8px;
+        border: none;
+        padding: 12px 28px;
+        font-weight: 900;
+        font-size: 1.1rem;
+        letter-spacing: 1.5px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+        width: 100%;
     }
     .stButton>button:hover {
-        background-color: #ffffff;
-        color: #0f2537 !important;
-        border: 1px solid #0f2537;
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        box-shadow: 0 0 30px rgba(0, 242, 254, 0.9);
+        transform: scale(1.03);
     }
     
-    /* עיצוב הטאבים למראה של קלסר משפטי */
-    .stTabs [data-baseweb="tab-list"] { 
-        border-bottom: 2px solid #0f2537; 
-        gap: 30px;
-    }
+    /* עיצוב הטאבים למראה חללי */
+    .stTabs [data-baseweb="tab-list"] { gap: 24px; border-bottom: 1px solid #1e293b; }
     .stTabs [data-baseweb="tab"] { 
         height: 50px; 
         background-color: transparent; 
-        color: #555555;
-        font-family: 'Georgia', serif;
-        font-size: 1.15rem; 
+        color: #94a3b8;
+        font-weight: 600; 
+        font-size: 1.1rem; 
     }
-    .stTabs [aria-selected="true"] { 
-        color: #0f2537 !important; 
-        font-weight: bold; 
-        border-bottom-color: #0f2537 !important;
-    }
+    .stTabs [aria-selected="true"] { color: #00f2fe !important; border-bottom: 2px solid #00f2fe !important;}
     
-    /* חלוניות נפתחות (Red Flags) - מראה נקי עם פס אדום בצד לאזהרה */
+    /* חלוניות נפתחות (Expanders) */
     div[data-testid="stExpander"] { 
-        background: #ffffff; 
-        border-radius: 0px; 
-        border: 1px solid #e0e0e0; 
-        border-left: 4px solid #b30000;
+        background: rgba(30, 41, 59, 0.5); 
+        border-radius: 10px; 
+        border: 1px solid rgba(148, 163, 184, 0.2); 
     }
     
     /* סרגל צד (Sidebar) */
     [data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-right: 1px solid #e0e0e0;
+        background-color: #0f172a;
+        border-right: 1px solid #1e293b;
+    }
+
+    /* תיקון צבע רכיב העלאת הקבצים (File Uploader) */
+    /* אנחנו משנים את הרקע לכחול תאגידי עמוק כדי ש"Upload" יבלוט */
+    div[data-testid="stFileUploadDropzone"] {
+        background-color: #3e5f7a !important; /* כחול בינוני סמכותי ומלא חיות */
+        border: 1px solid rgba(0, 242, 254, 0.2) !important;
+        border-radius: 8px !important;
+    }
+    /* ומוודאים שכל הטקסט בתוך הרכיב לבן לקונטרסט מושלם */
+    div[data-testid="stFileUploadDropzone"] p,
+    div[data-testid="stFileUploadDropzone"] span {
+        color: #ffffff !important;
     }
     </style>
     """, unsafe_allow_html=True)
@@ -125,29 +132,28 @@ if "is_paid" not in st.session_state:
 # 3. Sidebar & Settings
 # ==========================================
 with st.sidebar:
-    st.markdown("<h1>⚖️ LexiGuard AI</h1>", unsafe_allow_html=True)
-    st.caption("Professional Contract Analysis Engine")
-    st.divider()
+    st.markdown("<h1>⚡ LEXIGUARD SYSTEM</h1>", unsafe_allow_html=True)
+    st.caption("NEURAL NETWORK LEGAL ANALYZER v3.0")
     
-    contract_category = st.selectbox("Select Document Category", 
+    contract_category = st.selectbox("SELECT DOCUMENT CLASSIFICATION", 
         ["Rent", "Employment", "NDA", "Service Agreement", "Partnership"])
     
     suggested_questions = {
-        "Rent": ["What is the exact monthly rent?", "Who bears the maintenance liability?", "Identify early termination penalties."],
-        "Employment": ["State the gross base salary.", "Summarize the non-compete terms.", "What is the required termination notice?"],
-        "NDA": ["State the exact duration of confidentiality.", "List permitted disclosures.", "Are there post-termination survival clauses?"],
-        "Service Agreement": ["Summarize payment terms.", "Identify termination for convenience rights.", "Define the core scope of work."],
-        "Partnership": ["Detail the equity distribution.", "Summarize voting and decision rights.", "Outline the partner exit strategy."]
+        "Rent": ["What is the monthly rent?", "Who is responsible for major repairs?", "What is the penalty for leaving early?"],
+        "Employment": ["What is the base salary?", "Is there a non-compete clause?", "How many days notice for termination?"],
+        "NDA": ["How long does the confidentiality last?", "What information is excluded?", "Are there survival clauses?"],
+        "Service Agreement": ["What are the payment terms?", "Can the client cancel anytime?", "What is the scope of work?"],
+        "Partnership": ["What is the equity split?", "How are decisions voted on?", "What is the exit strategy?"]
     }
     
     st.divider()
-    if st.button("Clear Session Data"):
+    if st.button("CLEAR SESSION DATA 🔄"):
         st.session_state.analysis_complete = False
         st.session_state.chat_messages = []
         st.session_state.is_paid = False
         st.rerun()
 
-client = OpenAI(api_key=MY_API_KEY) if "YOUR_ACTUAL_KEY" not in MY_API_KEY else None
+client = OpenAI(api_key=MY_API_KEY)
 
 # ==========================================
 # 4. Core Logic Functions
@@ -166,18 +172,17 @@ def extract_text(file):
 # ==========================================
 # 5. Main UI & Analysis
 # ==========================================
-st.markdown("<h1>AI-Powered Legal & Financial Contract Analytics</h1>", unsafe_allow_html=True)
-st.markdown("Upload legal documentation to extract risk assessments, financial obligations, and actionable insights.")
-
-uploaded_file = st.file_uploader("Upload Document (PDF, DOCX, TXT)", type=["pdf", "docx", "txt"])
+st.title("⚡ QUANTUM LEGAL ENGINE")
+st.markdown("### INITIALIZE DOCUMENT UPLOAD SEQUENCE...")
+uploaded_file = st.file_uploader("DROP FILE HERE (PDF, DOCX, TXT)", type=["pdf", "docx", "txt"])
 
 if uploaded_file and not st.session_state.analysis_complete:
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("Execute Contract Analysis"):
+    if st.button("ENGAGE ANALYSIS CORE 🚀"):
         if not client:
-            st.error("Authentication Error: Please insert a valid OpenAI API Key in the source code.")
+            st.error("SYSTEM ERROR: INVALID API KEY.")
         else:
-            with st.spinner("Reviewing clauses and cross-referencing legal frameworks..."):
+            with st.spinner("SCANNING NEURAL PATHWAYS..."):
                 try:
                     raw_text = extract_text(uploaded_file)
                     st.session_state.contract_text = raw_text
@@ -185,7 +190,7 @@ if uploaded_file and not st.session_state.analysis_complete:
                     response = client.beta.chat.completions.parse(
                         model="gpt-4o-2024-08-06",
                         messages=[
-                            {"role": "system", "content": f"You are a Senior Partner at a top-tier US law and accounting firm. Analyze this {contract_category} contract meticulously."},
+                            {"role": "system", "content": f"You are a top-tier US legal expert. Analyze this {contract_category} contract meticulosuly. Provide actionable advice for each red flag, including formally written, legally sound alternative clauses the user can copy-paste to replace the bad one."},
                             {"role": "user", "content": raw_text}
                         ],
                         response_format=ContractAnalysisResult
@@ -193,10 +198,11 @@ if uploaded_file and not st.session_state.analysis_complete:
                     
                     st.session_state.analysis_result = response.choices[0].message.parsed
                     st.session_state.analysis_complete = True
+                    st.balloons()
                     st.rerun()
 
                 except Exception as e:
-                    st.error(f"Analysis Failed: {e}")
+                    st.error(f"CRITICAL FAILURE: {e}")
 
 # ==========================================
 # 6. Display Results, Paywall & Chat
@@ -204,8 +210,7 @@ if uploaded_file and not st.session_state.analysis_complete:
 if st.session_state.analysis_complete:
     res = st.session_state.analysis_result
     
-    # 1. The Teaser (Free to see)
-    st.markdown("<br>", unsafe_allow_html=True)
+    # Key Metrics
     col1, col2, col3 = st.columns(3)
     risk_color = "normal" if res.overall_risk_score < 40 else "inverse"
     col1.metric("Risk Assessment Score", f"{res.overall_risk_score} / 100", delta_color=risk_color)
@@ -213,7 +218,7 @@ if st.session_state.analysis_complete:
     col3.metric("Financial Obligations Found", len(res.financial_obligations))
 
     st.markdown("<br>", unsafe_allow_html=True)
-
+    
     # 3. The Paywall & License System
     if not st.session_state.is_paid:
         st.error("🔒 **FULL INTELLIGENCE REPORT LOCKED**")
@@ -244,6 +249,7 @@ if st.session_state.analysis_complete:
     if st.session_state.is_paid:
         st.success("✅ Payment successful. Full report unlocked.")
         
+        st.markdown("<br>", unsafe_allow_html=True)
         tab1, tab2, tab3 = st.tabs(["I. Executive Summary & Risks", "II. Financial Mapping", "III. AI Legal Counsel"])
 
         with tab1:
